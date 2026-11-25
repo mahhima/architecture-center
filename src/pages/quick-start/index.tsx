@@ -54,10 +54,11 @@ function AuthenticatedQuickStartView() {
     const history = useHistory();
     const { siteConfig } = useDocusaurusContext();
     const baseUrl = siteConfig.baseUrl;
-    const { users, token, btpToken } = useAuth();
+    const { users, token, loading: authLoading } = useAuth();
+    const btpToken = users.btp?.token ?? null;
     const { expressBackendUrl, backendUrl } = siteConfig.customFields as { expressBackendUrl: string; backendUrl: string };
     const [initialized, setInitialized] = useState(false);
-    const isSapAuthenticated = users.github?.isSapEmployee === true || users.btp !== null;
+    const hasBtpLogin = users.btp !== null;
     const pendingActionHandledRef = useRef(false);
 
     useEffect(() => {
@@ -88,12 +89,13 @@ function AuthenticatedQuickStartView() {
     }, [initialized, documents, activeDocumentId, openDocument]);
 
     useEffect(() => {
+        if (authLoading) return;
         const pending = sessionStorage.getItem('pendingAction');
         if (!pending) return;
         sessionStorage.removeItem('pendingAction');
         if (pending === 'openArticle') {
             pendingActionHandledRef.current = true;
-            if (isSapAuthenticated) {
+            if (hasBtpLogin) {
                 setArticleFormData({ title: '', tags: [], authors: [], contributors: [] });
                 setIsArticleEditMode(false);
                 setIsArticleFormOpen(true);
@@ -102,7 +104,7 @@ function AuthenticatedQuickStartView() {
             }
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [authLoading]);
 
     const handleSapLogin = useCallback(() => {
         sessionStorage.setItem('pendingAction', 'openArticle');
@@ -280,7 +282,7 @@ function AuthenticatedQuickStartView() {
                 open={isContentTypeOpen}
                 onSelect={handleContentTypeSelect}
                 onCancel={handleContentTypeCancel}
-                isArticleLocked={!isSapAuthenticated}
+                isArticleLocked={!hasBtpLogin}
                 onRequestSapLogin={handleSapLogin}
             />
             <Dialog

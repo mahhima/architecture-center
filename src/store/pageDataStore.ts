@@ -238,7 +238,7 @@ export const usePageDataStore = create<PageDataState>()(
             },
 
             setBackendConfig: (backendUrl, authToken, username, sapToken?) => {
-                console.log('[PageDataStore] Backend configured:', { backendUrl, hasToken: !!authToken, username });
+                console.log('[PageDataStore] Backend configured:', { backendUrl, hasToken: !!authToken, username, hasSapToken: !!sapToken });
                 set({ backendUrl, authToken, currentUsername: username, sapToken: sapToken ?? null });
             },
 
@@ -820,7 +820,7 @@ export const usePageDataStore = create<PageDataState>()(
 
             // Create a new article on remote
             createRemoteArticle: async (metadata) => {
-                const { backendUrl, authToken, sapToken, openDocumentIds } = get();
+                const { backendUrl, authToken, openDocumentIds } = get();
                 if (!backendUrl || !authToken) {
                     const newArticle: Document = {
                         ...metadata,
@@ -843,6 +843,7 @@ export const usePageDataStore = create<PageDataState>()(
 
                 try {
                     const sapToken = get().sapToken;
+                    console.log('[PageDataStore] createRemoteArticle: sapToken present =', !!sapToken);
                     const response = await fetch(
                         `${backendUrl}/quickstart/document-service/createNewArticle`,
                         {
