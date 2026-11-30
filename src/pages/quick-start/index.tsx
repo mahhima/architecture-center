@@ -55,7 +55,7 @@ function AuthenticatedQuickStartView() {
     const { siteConfig } = useDocusaurusContext();
     const baseUrl = siteConfig.baseUrl;
     const { users, token, loading: authLoading } = useAuth();
-    const btpToken = users.btp?.token ?? null;
+    const sapAuthToken = users.btp?.token ?? null;
     const { expressBackendUrl, backendUrl } = siteConfig.customFields as { expressBackendUrl: string; backendUrl: string };
     const [initialized, setInitialized] = useState(false);
     const hasBtpLogin = users.btp !== null;
@@ -64,14 +64,14 @@ function AuthenticatedQuickStartView() {
     useEffect(() => {
         if (expressBackendUrl && token) {
             const username = users.github?.username || '';
-            setBackendConfig(expressBackendUrl, token, username, btpToken);
+            setBackendConfig(expressBackendUrl, token, username, sapAuthToken);
             if (!initialized) {
                 fetchDocuments().then(() => {
                     setInitialized(true);
                 });
             }
         }
-    }, [expressBackendUrl, token, btpToken, initialized, setBackendConfig, fetchDocuments, users.github]);
+    }, [expressBackendUrl, token, sapAuthToken, initialized, setBackendConfig, fetchDocuments, users.github]);
 
     useEffect(() => {
         if (!initialized) return;
